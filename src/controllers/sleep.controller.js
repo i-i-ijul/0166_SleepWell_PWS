@@ -41,8 +41,8 @@ exports.getOne = async (req, res) => {
 exports.create = async (req, res) => {
   try {
     const data = await SleepService.create(
-      req.body,
-      req.user.id_user
+      req.user.id_user,
+      req.body
     );
 
     res.status(201).json({
@@ -61,9 +61,9 @@ exports.create = async (req, res) => {
 exports.update = async (req, res) => {
   try {
     const data = await SleepService.update(
+      req.user.id_user,
       req.params.id_tidur,
       req.body,
-      req.user.id_user
     );
 
     res.json({
@@ -82,8 +82,8 @@ exports.update = async (req, res) => {
 exports.remove = async (req, res) => {
   try {
     const result = await SleepService.remove(
-      req.params.id_tidur,
-      req.user.id_user
+      req.user.id_user,
+      req.params.id_tidur
     );
 
     res.json({

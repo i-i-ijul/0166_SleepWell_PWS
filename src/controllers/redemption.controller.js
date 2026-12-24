@@ -70,7 +70,12 @@ exports.updateStatus = async (req, res) => {
       data
     });
   } catch (err) {
-    res.status(400).json({
+    const statusCode =
+      err.message === 'Transaksi penukaran tidak ditemukan!'
+        ? 404
+        : 400;
+
+    res.status(statusCode).json({
       success: false,
       message: err.message
     });

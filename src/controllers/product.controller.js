@@ -3,7 +3,7 @@ const ProductService = require('../services/product.service');
 
 exports.getMany = async (req, res) => {
   try {
-    const data = await ProductService.getAll(req.query);
+    const data = await ProductService.getMany();
 
     res.json({
       success: true,
@@ -20,7 +20,9 @@ exports.getMany = async (req, res) => {
 
 exports.getOne = async (req, res) => {
   try {
-    const data = await ProductService.getById(req.params.id);
+    const data = await ProductService.getOne(
+      req.params.id_product
+    );
 
     res.json({
       success: true,
@@ -28,7 +30,11 @@ exports.getOne = async (req, res) => {
       data
     });
   } catch (err) {
-    res.status(404).json({
+    const statusCode = err.message === 'Produk tidak ditemukan!'
+      ? 404
+      : 500;
+
+    res.status(statusCode).json({
       success: false,
       message: err.message
     });
@@ -55,7 +61,7 @@ exports.create = async (req, res) => {
 exports.update = async (req, res) => {
   try {
     const data = await ProductService.update(
-      req.params.id,
+      req.params.id_product,
       req.body
     );
 
@@ -65,7 +71,11 @@ exports.update = async (req, res) => {
       data
     });
   } catch (err) {
-    res.status(400).json({
+    const statusCode = err.message === 'Produk tidak ditemukan!'
+      ? 404
+      : 400;
+
+    res.status(statusCode).json({
       success: false,
       message: err.message
     });
@@ -74,15 +84,22 @@ exports.update = async (req, res) => {
 
 exports.remove = async (req, res) => {
   try {
-    const result = await ProductService.delete(req.params.id);
+    const result = await ProductService.remove(
+      req.params.id_product
+    );
 
     res.json({
       success: true,
-      message: 'Produk berhasil dihapus!',
       ...result
     });
   } catch (err) {
-    res.status(400).json({
+    let statusCode = 400;
+
+    if (err.message === 'Produk tidak ditemukan!') {
+      statusCode = 404;
+    }
+
+    res.status(statusCode).json({
       success: false,
       message: err.message
     });

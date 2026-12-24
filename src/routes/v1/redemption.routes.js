@@ -1,3 +1,4 @@
+
 const express = require('express');
 const router = express.Router();
 
@@ -6,6 +7,7 @@ const redemptionValidation = require('../../validations/redemption.validation');
 
 const authMiddleware = require('../../middlewares/auth.middleware');
 const roleMiddleware = require('../../middlewares/role.middleware');
+const validate = require('../../middlewares/validate.middleware');
 
 router.use(authMiddleware);
 
@@ -14,6 +16,7 @@ router.post(
   '/',
   roleMiddleware(['user']),
   redemptionValidation.create,
+  validate,
   redemptionController.create
 );
 
@@ -24,7 +27,7 @@ router.get(
   redemptionController.getHistory
 );
 
-// ADMIN: Melihat seluruh transaksi penukaran
+// ADMIN: Melihat seluruh transaksi
 router.get(
   '/',
   roleMiddleware(['admin']),
@@ -33,9 +36,11 @@ router.get(
 
 // ADMIN: Mengubah status transaksi
 router.put(
-    '/:id_transaksi/status', 
-    roleMiddleware(['admin']), 
-    redemptionController.updateStatus
+  '/:id_transaksi/status',
+  roleMiddleware(['admin']),
+  redemptionValidation.updateStatus,
+  validate,
+  redemptionController.updateStatus
 );
 
 module.exports = router;

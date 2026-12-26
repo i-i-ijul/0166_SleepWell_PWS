@@ -83,6 +83,21 @@ exports.create = async (id_user, data) => {
       throw new Error('Pengguna tidak ditemukan!');
     }
 
+    // Validasi satu catatan tidur per tanggal
+    const existingSleep = await Sleep.findOne({
+      where: {
+        id_user,
+        sleep_date: data.sleep_date
+      },
+      transaction
+    });
+
+    if (existingSleep) {
+      throw new Error(
+        'Kamu sudah memiliki catatan tidur pada tanggal tersebut!'
+      );
+    }
+
     const sleepResult = calculateSleep(
       data.bedtime,
       data.wake_time
@@ -124,6 +139,25 @@ exports.update = async (id_user, id_tidur, data) => {
 
     const bedtime = data.bedtime ?? sleep.bedtime;
     const wake_time = data.wake_time ?? sleep.wake_time;
+    const targetSleepDate = data.sleep_date ?? sleep.sleep_date;
+
+    // Validasi duplikasi tanggal, kecuali catatan yang sedang diperbarui
+    const existingSleep = await Sleep.findOne({
+      where: {
+        id_user,
+        sleep_date: targetSleepDate
+      },
+      transaction
+    });
+
+    if (
+      existingSleep &&
+      existingSleep.id_tidur !== sleep.id_tidur
+    ) {
+      throw new Error(
+        'Kamu sudah memiliki catatan tidur pada tanggal tersebut!'
+      );
+    }
 
     const sleepResult = calculateSleep(
       bedtime,
@@ -135,7 +169,7 @@ exports.update = async (id_user, id_tidur, data) => {
     const pointDifference = newPoints - previousPoints;
 
     await sleep.update({
-      sleep_date: data.sleep_date ?? sleep.sleep_date,
+      sleep_date: targetSleepDate,
       bedtime,
       wake_time,
       ...sleepResult

@@ -7,7 +7,6 @@ const app = express();
 
 app.use(express.json());
 
-// Memastikan koneksi database tersedia
 let dbConnectionPromise = null;
 
 const ensureDBConnection = () => {
@@ -58,8 +57,22 @@ app.get('/health', async (req, res) => {
   }
 });
 
-// API Routes
 app.use('/api/v1', routes);
 
-// Export Express app untuk Vercel
 module.exports = app;
+
+// Jalankan server lokal
+if (require.main === module) {
+  ensureDBConnection()
+    .then(() => {
+      const PORT = process.env.PORT || 3000;
+
+      app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+      });
+    })
+    .catch((error) => {
+      console.error('Failed to start server:', error.message);
+      process.exit(1);
+    });
+}

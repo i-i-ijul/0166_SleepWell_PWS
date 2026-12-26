@@ -73,3 +73,18 @@ exports.login = async (email, password) => {
     user: userData
   };
 };
+
+// Mengambil profil pengguna yang sedang login
+exports.getMe = async (id_user) => {
+  const user = await User.findByPk(id_user, {
+    attributes: {
+      exclude: ['password']
+    }
+  });
+
+  if (!user) {
+    throw new Error('Pengguna tidak ditemukan!');
+  }
+
+  return user;
+};

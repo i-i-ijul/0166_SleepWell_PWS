@@ -1,4 +1,3 @@
-
 const express = require('express');
 const { connectDB, db } = require('./src/models');
 const routes = require('./src/routes/v1');
@@ -8,6 +7,37 @@ const app = express();
 
 app.use(express.json());
 
+// Memastikan koneksi database tersedia
+let dbConnectionPromise = null;
+
+const ensureDBConnection = () => {
+  if (!dbConnectionPromise) {
+    dbConnectionPromise = connectDB().catch((error) => {
+      dbConnectionPromise = null;
+      throw error;
+    });
+  }
+
+  return dbConnectionPromise;
+};
+
+// Middleware koneksi database
+app.use(async (req, res, next) => {
+  try {
+    await ensureDBConnection();
+    next();
+  } catch (error) {
+    console.error('Database connection failed:', error);
+
+    res.status(503).json({
+      status: 'DOWN',
+      message: 'Database connection failed',
+      error: error.message
+    });
+  }
+});
+
+// Health Check
 app.get('/health', async (req, res) => {
   try {
     await db.sequelize.authenticate();
@@ -28,17 +58,8 @@ app.get('/health', async (req, res) => {
   }
 });
 
+// API Routes
 app.use('/api/v1', routes);
 
-const PORT = process.env.PORT || 3000;
-
-connectDB()
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
-  })
-  .catch((error) => {
-    console.error('Failed to start server:', error.message);
-    process.exit(1);
-  });
+// Export Express app untuk Vercel
+module.exports = app;
